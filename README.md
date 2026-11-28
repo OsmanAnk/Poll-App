@@ -2,6 +2,31 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.20.
 
+## Supabase dashboard setup for voting
+
+1. In **Table Editor → New table**, create `survey_votes` in `public` and keep **Enable Row Level Security (RLS)** on. Use the following columns. The table starts empty.
+
+   | Column | Type | Settings |
+   | --- | --- | --- |
+   | `request_id` | `uuid` | Primary key, no default required |
+   | `survey_id` | Same as `surveys.id` | Required, foreign key to `public.surveys.id`, on delete Cascade |
+   | `answers` | `jsonb` | Required, no default |
+
+2. In **Integrations → Data API**, ensure `survey_votes` is exposed. In the Table Editor, open `survey_votes` and select **Add RLS policy** for each of the following rules. Keep RLS enabled.
+
+   | Policy name | Command | Target role | Condition |
+   | --- | --- | --- | --- |
+   | Read votes | `SELECT` | `anon` | `USING` is `true` |
+   | Add votes | `INSERT` | `anon` | `WITH CHECK` is `true` |
+
+`supabase-js` reads and inserts votes from the browser. The app calculates percentages from the vote rows, which are publicly readable with these policies.
+
+To check the setup, open an existing Supabase survey in two browser windows and submit a response in one. Both windows should show the updated percentages within about five seconds. Reload the page to verify that the results persist.
+
+## Example surveys
+
+The home page includes three built-in example surveys. The team event starts with ten example responses. The wellness and gaming surveys start with empty results. Votes on examples are saved in the current browser when browser storage is available.
+
 ## Development server
 
 To start a local development server, run:

@@ -1,0 +1,120 @@
+<div class="surveyPage">
+    <app-survey-header (createSurvey)="isCreateOpen.set(true)"></app-survey-header>
+
+    @if (survey(); as currentSurvey) {
+        <main class="singleSurveyContent">
+            <article class="surveyContent" aria-labelledby="surveyTitle">
+                <span class="surveyStatus">{{ currentSurvey.id < 0 ? 'Example survey' : 'Published' }}</span>
+                <a class="closeSurvey" routerLink="/" aria-label="Back to surveys">
+                    <img src="assets/close.svg" alt="">
+                </a>
+                <div class="surveyInformation">
+                    @if (currentSurvey.endDate) {
+                        <span>Ends on {{ currentSurvey.endDate }}</span>
+                    }
+                    <span class="surveyCategory">Category: {{ currentSurvey.category }}</span>
+                </div>
+                <h1 id="surveyTitle">{{ currentSurvey.name }}</h1>
+                @if (currentSurvey.description) {
+                    <p class="surveyDescription">{{ currentSurvey.description }}</p>
+                }
+
+                <form class="surveyForm" (submit)="$event.preventDefault(); completeSurvey()">
+                    <div class="surveyQuestions">
+                        @for (question of currentSurvey.questions; track question.id; let questionIndex = $index) {
+                            <fieldset class="surveyQuestion" [disabled]="submitting() || submitted()">
+                                <legend>{{ questionIndex + 1 }}. {{ question.text }}</legend>
+                                @if (question.multiple) {
+                                    <p class="multipleAnswersHint">More than one answers are possible.</p>
+                                }
+                                <div class="surveyAnswers">
+                                    @for (answer of question.answers; track answer.id; let answerIndex = $index) {
+                                        <label class="surveyAnswer">
+                                            <input [type]="question.multiple ? 'checkbox' : 'radio'" [name]="'surveyQuestion' + question.id" [checked]="isAnswerSelected(question.id, answer.id)" (change)="selectAnswer(question, answer.id)">
+                                            <span>{{ answerLabel(answerIndex) }}. {{ answer.text }}</span>
+                                        </label>
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+                    </div>
+                    <div class="surveyActions">
+                        <button class="completeSurveyButton" type="submit" [disabled]="submitting() || submitted()">
+                            @if (submitting()) {
+                                Saving...
+                            } @else {
+                                Complete<span class="completeSurveyText">&nbsp;survey</span>
+                                <img class="completeSurveyIcon" src="assets/check.svg" alt="">
+                            }
+                        </button>
+                    </div>
+                    @if (submitError()) {
+                        <p class="surveyFeedback" role="alert">{{ submitError() }}</p>
+                    }
+                    @if (submitted()) {
+                        <p class="surveyFeedback" role="status">Your response was saved.</p>
+                    }
+                </form>
+            </article>
+
+            <aside class="surveyResults" aria-labelledby="surveyResultsTitle">
+                <button class="resultsToggle" type="button" aria-controls="surveyResultsBody"
+                    [attr.aria-expanded]="resultsExpanded()" (click)="toggleResults()">
+                    {{ resultsExpanded() ? 'Close results' : 'See results' }}
+                </button>
+                <div id="surveyResultsBody" [class.resultsCollapsed]="!resultsExpanded()">
+                    <h2 id="surveyResultsTitle">Survey results <span>LIVE</span></h2>
+                    @if (resultsError()) {
+                        <p class="resultsDescription" role="status">Results could not be refreshed.</p>
+                        <button class="completeSurveyButton retryResultsButton" type="button" (click)="refreshResults()">Try again</button>
+                    }
+                    @if (results(); as currentResults) {
+                        @if (currentResults.participants > 0) {
+                            <div class="resultQuestions">
+                                @for (question of currentSurvey.questions; track question.id; let questionIndex = $index) {
+                                    <section class="resultQuestion" [attr.aria-labelledby]="'resultQuestion' + question.id">
+                                        <h3 [id]="'resultQuestion' + question.id">{{ questionIndex + 1 }}. {{ question.text }}</h3>
+                                        <ul class="resultAnswers">
+                                            @for (answer of question.answers; track answer.id; let answerIndex = $index) {
+                                                @let percentage = resultPercentage(currentResults, question.id, answer.id);
+                                                <li class="resultAnswer">
+                                                    <span class="resultAnswerLabel">{{ answer.text }}</span>
+                                                    <span class="resultAnswerKey" aria-hidden="true">{{ answerLabel(answerIndex) }}</span>
+                                                    <span class="resultPercentage">{{ percentage }}%</span>
+                                                    <span class="resultTrack" aria-hidden="true">
+                                                        <span class="resultFill" [style.width.%]="percentage"></span>
+                                                    </span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </section>
+                                }
+                            </div>
+                        } @else {
+                            <p class="resultsDescription">Results will be shown here after participants complete the survey.</p>
+                            <p class="noAnswers">There are no answers yet.</p>
+                        }
+                    } @else if (!resultsError()) {
+                        <p class="resultsDescription" role="status">Loading results...</p>
+                    }
+                </div>
+            </aside>
+        </main>
+    } @else {
+        <main class="emptySurvey">
+            @if (loading()) {
+                <p role="status">Loading survey...</p>
+            } @else if (loadError()) {
+                <p role="alert">{{ loadError() }}</p>
+                <button type="button" (click)="retryLoading()">Try again</button>
+            } @else {
+                <p>Survey not found. Please select a survey from the list.</p>
+            }
+            <a routerLink="/">Back to surveys</a>
+        </main>
+    }
+</div>
+
+@if (isCreateOpen()) {
+    <app-create-survey (dismissed)="isCreateOpen.set(false)" (published)="publishSurvey($event)"></app-create-survey>
+}

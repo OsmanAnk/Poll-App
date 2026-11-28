@@ -1,0 +1,2 @@
+in superbase: 2 Tabelle: 1 für Surveys, 1 für Fragen
+Was für Daten habe ich? und wie möchte ich sie speichern?

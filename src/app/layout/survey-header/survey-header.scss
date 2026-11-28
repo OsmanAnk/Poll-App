@@ -1,0 +1,73 @@
+:host {
+    display: block;
+}
+
+.surveyHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.surveyLogo {
+    display: block;
+    height: auto;
+}
+
+.createSurveyButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    border: 0;
+    border-radius: 8px;
+    background-color: #FFCFA1;
+    color: #221227;
+    font-family: 'Nokora', sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background-color 250ms ease;
+}
+
+.createSurveyButton img {
+    display: block;
+    flex-shrink: 0;
+    width: 0;
+    height: 18px;
+    margin-left: 0;
+    opacity: 0;
+    transition:
+        width 250ms ease,
+        margin-left 250ms ease,
+        opacity 250ms ease;
+}
+
+.createSurveyButton:hover,
+.createSurveyButton:focus-visible {
+    background-color: #FFB770;
+}
+
+@media (max-width: 640px) {
+    .surveyLogo {
+        width: 119px;
+    }
+
+    .createSurveyButton {
+        display: none;
+    }
+}
+
+.createSurveyButton:hover img,
+.createSurveyButton:focus-visible img {
+    width: 18px;
+    margin-left: 12px;
+    opacity: 1;
+}
+
+.createSurveyButton:focus-visible {
+    outline: 2px solid #FFCFA1;
+    outline-offset: 4px;
+}

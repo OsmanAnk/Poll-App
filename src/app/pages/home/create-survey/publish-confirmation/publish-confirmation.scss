@@ -1,0 +1,89 @@
+.publishConfirmation::backdrop {
+    background: #00000080;
+}
+
+.publishConfirmation {
+    position: fixed;
+    inset: auto;
+    right: var(--editor-right, 0px);
+    bottom: 247px;
+    margin: 0;
+    padding: 24px 32px;
+    border: 0;
+    border-radius: 5px 50px 5px 5px;
+    background-color: #FEE9D4;
+    color: #35273A;
+}
+
+.publishConfirmation[open] {
+    animation: slidePublishConfirmation 400ms ease-out;
+}
+
+@keyframes slidePublishConfirmation {
+    from {
+        transform: translateX(100vw);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+.publishConfirmationContent {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 96px;
+}
+
+.publishConfirmationText {
+    margin: 0;
+    font-family: 'Nerko One', sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.closeConfirmationButton {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+@media (max-width: 640px) {
+    .publishConfirmation {
+        box-sizing: border-box;
+        right: 10px;
+        bottom: 24px;
+        width: calc(100% - 20px);
+        max-width: 400px;
+        min-height: 164px;
+        padding: 22px 24px;
+    }
+
+    .publishConfirmationContent {
+        gap: 16px;
+    }
+
+    .closeConfirmationButton {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 36px;
+        margin: -8px -8px 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .publishConfirmation[open] {
+        animation: none;
+    }
+}
+
+.closeConfirmationButton img {
+    display: block;
+}
+

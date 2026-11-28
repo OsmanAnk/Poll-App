@@ -1,0 +1,102 @@
+<dialog class="createSurveyDialog" #dialog aria-labelledby="createSurveyTitle" (cancel)="$event.preventDefault(); dismiss()">
+    <div class="mobileDialogHeader" tabindex="-1" autofocus>
+        <img src="assets/Logo_dark.svg" alt="Poll App" width="119" height="50">
+    </div>
+    <form (ngSubmit)="publish()">
+        <header class="dialogHeader">
+            <div>
+                <span class="draftBadge">Draft</span>
+                <h2 id="createSurveyTitle">Create new survey</h2>
+            </div>
+            <button class="secondaryButton cancelButton" type="button" aria-label="Cancel" [disabled]="saving()" (click)="dismiss()">
+                <span class="cancelText">Cancel</span>
+                <span class="closeIcon" aria-hidden="true"></span>
+            </button>
+        </header>
+
+        <div class="surveyEditor" [attr.inert]="saving() ? '' : null">
+            <section class="surveyDetails" aria-label="Survey details">
+                <div class="surveyBasicDetails">
+                    <label for="surveyName">Survey name</label>
+                    <div class="fieldRow">
+                        <input id="surveyName" name="surveyName" [(ngModel)]="draft.name" required autofocus>
+                        <button class="deleteButton" type="button" aria-label="Clear survey name" (click)="draft.name = ''"></button>
+                    </div>
+                    <div class="dateCategoryRow">
+                        <div class="endDateField">
+                            <label for="surveyEndDate">Set end date <span>(optional)</span></label>
+                            <div class="fieldRow">
+                                <input id="surveyEndDate" name="endDate" type="date" [(ngModel)]="draft.endDate">
+                                <button class="deleteButton" type="button" aria-label="Clear end date" (click)="draft.endDate = ''"></button>
+                            </div>
+                        </div>
+                        <div class="categoryDropdown" #categoryDropdown (document:click)="closeCategoryOutside($event, categoryDropdown)" (focusout)="closeCategoryOnFocusOut($event, categoryDropdown)" (keydown.escape)="closeCategoryOnEscape($event, categoryButton)">
+                            <button class="categoryTrigger" type="button" #categoryButton aria-controls="createSurveyCategoryOptions" [attr.aria-expanded]="isCategoryOpen()" (click)="isCategoryOpen.set(!isCategoryOpen())">
+                                <span>Choose category</span>
+                                <span class="categoryArrow" aria-hidden="true"></span>
+                            </button>
+                            @if (draft.category) {
+                                <span class="categorySelection">{{ draft.category }}</span>
+                            }
+                            @if (isCategoryOpen()) {
+                                <div class="categoryOptions" id="createSurveyCategoryOptions" role="group" aria-label="Survey categories">
+                                    @for (category of categories; track category) {
+                                        <button class="categoryOption" type="button" [attr.aria-pressed]="draft.category === category" (click)="draft.category = category; isCategoryOpen.set(false); categoryButton.focus()">
+                                            {{ category }}
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="descriptionField">
+                    <label for="surveyDescription">Describing text <span>(optional)</span></label>
+                    <div class="fieldRow descriptionRow">
+                        <textarea id="surveyDescription" name="description" [(ngModel)]="draft.description"></textarea>
+                        <button class="deleteButton" type="button" aria-label="Clear describing text" (click)="draft.description = ''"></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="questionsEditor" aria-label="Survey questions">
+                @for (question of draft.questions; track question.id; let questionIndex = $index) {
+                    <div class="question">
+                        <div class="questionHeading">
+                            <label [for]="'question' + question.id">{{ questionIndex + 1 }}. Question</label>
+                            <button class="deleteButton" type="button" [attr.aria-label]="questionIndex === 0 ? 'Clear question 1 and its answers' : 'Remove question ' + (questionIndex + 1)" (click)="deleteQuestion(questionIndex)"></button>
+                        </div>
+                        <input [id]="'question' + question.id" [name]="'question-' + question.id" [(ngModel)]="question.text" placeholder="Which date would work best for you?" required>
+                        <div class="answersHeading">
+                            <span>Answers</span>
+                            <label class="multipleAnswers">
+                                <input type="checkbox" [name]="'multiple-' + question.id" [(ngModel)]="question.multiple">
+                                Allow multiple answers.
+                            </label>
+                        </div>
+                        @for (answer of question.answers; track answer.id; let answerIndex = $index) {
+                            <div class="answerRow">
+                                <label [for]="'answer' + answer.id">{{ answerLabel(answerIndex) }}.</label>
+                                <input [id]="'answer' + answer.id" [name]="'answer-' + answer.id" [(ngModel)]="answer.text" required>
+                                <button class="deleteButton" type="button" [attr.aria-label]="'Remove answer ' + answerLabel(answerIndex) + ' from question ' + (questionIndex + 1)" (click)="question.answers.splice(answerIndex, 1)"></button>
+                            </div>
+                        }
+                        <button class="addAnswer" type="button" (click)="addAnswer(question)">Add answer <span class="addIcon" aria-hidden="true"></span></button>
+                    </div>
+                }
+                <button class="secondaryButton addQuestion" type="button" (click)="addQuestion()">Add next question <span class="addIcon" aria-hidden="true"></span></button>
+            </section>
+        </div>
+        <footer>
+            @if (error) {
+                <p role="alert">{{ error }}</p>
+            }
+            <button class="publishButton" type="submit" [disabled]="saving()">
+                <span>{{ saving() ? 'Saving...' : 'Publish' }}</span>
+                <img src="assets/check.svg" alt="" aria-hidden="true">
+            </button>
+        </footer>
+    </form>
+</dialog>
+
+<app-publish-confirmation #confirmationDialog (closed)="closePublishConfirmation()"></app-publish-confirmation>

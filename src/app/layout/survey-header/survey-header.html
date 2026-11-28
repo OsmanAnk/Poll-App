@@ -1,0 +1,9 @@
+<header class="surveyHeader">
+    <a routerLink="/" aria-label="Back to main page">
+        <img class="surveyLogo" [src]="logoSrc()" alt="Poll App">
+    </a>
+    <button class="createSurveyButton" type="button" (click)="createSurvey.emit()">
+        <span>Create survey</span>
+        <img src="assets/add_circle.svg" alt="" aria-hidden="true">
+    </button>
+</header>

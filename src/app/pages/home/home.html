@@ -1,0 +1,81 @@
+<app-header></app-header>
+
+<main>
+    <section class="homeIntro" aria-labelledby="homeTitle">
+        <div class="homeIntroContent">
+            <h1 id="homeTitle"><span>Collect</span> Feedback,<br>Unlock Ideas</h1>
+            <p>Create and share surveys in minutes &ndash; from team events to workplace culture. Collect opinions, engage your audience, and turn feedback into action.</p>
+            <button class="newSurvey" type="button" (click)="isCreateOpen.set(true)">
+                <span>New survey</span>
+                <img src="assets/add_circle.svg" alt="" aria-hidden="true">
+            </button>
+        </div>
+        <div class="homeIntroIllustration" aria-hidden="true">
+            <img class="introCheck" src="assets/check_illustration.svg" alt="">
+            <img class="introForm" src="assets/home_illustration.png" alt="" width="520" height="520">
+            <img class="introBubble" src="assets/typing bubble_illustration.svg" alt="">
+            <img class="introQuestion" src="assets/Question mark_illustration.svg" alt="">
+            <img class="introStar" src="assets/star_illustration.svg" alt="">
+        </div>
+    </section>
+    <section class="surveys" aria-labelledby="surveysTitle">
+        <h2 id="surveysTitle">Your surveys</h2>
+        <h3 class="endingSoonTitle">Ending soon surveys</h3>
+        <div class="endingSoonGrid" tabindex="0" role="region" aria-label="Ending soon surveys">
+            @for (survey of endingSoonSurveys(); track survey.id) {
+                <article class="surveyCard">
+                    <span class="surveyCategory">{{ survey.category }}</span>
+                    <h4><a class="surveyTitleLink" [routerLink]="['/survey', survey.id]">{{ survey.name }}</a></h4>
+                    <span class="surveyDeadline">Ends {{ survey.endDate }}</span>
+                </article>
+            }
+        </div>
+        <div class="surveyToolbar">
+            <div class="surveyFilters" role="group" aria-label="Survey status">
+                <button class="surveyFilter surveyFilterActive" type="button">Active survey</button>
+                <button class="surveyFilter surveyFilterPast" type="button">Past survey</button>
+            </div>
+            <div class="surveySortDropdown" #sortDropdown (document:click)="closeSortOutside($event, sortDropdown)" (focusout)="closeSortOnFocusOut($event, sortDropdown)" (keydown.escape)="isSortOpen.set(false); sortButton.focus()">
+                <button class="surveySort" type="button" #sortButton aria-controls="surveyCategoryOptions" [attr.aria-expanded]="isSortOpen()" (click)="isSortOpen.set(!isSortOpen())">
+                    <span>Sort by categories</span>
+                    <span class="surveySortArrow" aria-hidden="true"></span>
+                </button>
+                @if (selectedCategory() !== 'All Surveys') {
+                    <span class="surveySortSelection">{{ selectedCategory() }}</span>
+                }
+                @if (isSortOpen()) {
+                    <div class="surveySortOptions" id="surveyCategoryOptions" role="group" aria-label="Survey categories">
+                        @for (category of categories; track category) {
+                            <button type="button" class="surveySortOption" [attr.aria-pressed]="selectedCategory() === category" (click)="selectedCategory.set(category); isSortOpen.set(false); sortButton.focus()">
+                                {{ category }}
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        @if (loading()) {
+            <p role="status">Loading surveys...</p>
+        }
+        @if (loadError()) {
+            <p role="alert">{{ loadError() }} <button type="button" (click)="retryLoading()">Try again</button></p>
+        }
+        <div class="surveyList" tabindex="0" role="region" aria-label="Survey list">
+            @for (survey of createdSurveys(); track survey.id) {
+                <article class="surveyListCard" [attr.aria-labelledby]="'createdSurvey' + survey.id" [hidden]="!matchesCategory(survey.category)">
+                    <span class="surveyListCategory">{{ survey.category }}</span>
+                    <h4 [id]="'createdSurvey' + survey.id"><a class="surveyTitleLink" [routerLink]="['/survey', survey.id]">{{ survey.name }}</a></h4>
+                    @if (survey.endDate) {
+                        <span class="surveyDeadline">Ends {{ survey.endDate }}</span>
+                    }
+                </article>
+            }
+            @if (!loading() && !loadError() && !hasVisibleSurveys()) {
+                <p class="surveyListEmpty" role="status">No surveys in this category yet.</p>
+            }
+        </div>
+    </section>
+</main>
+@if (isCreateOpen()) {
+    <app-create-survey (dismissed)="isCreateOpen.set(false)" (published)="publishSurvey($event)" />
+}

@@ -1,0 +1,35 @@
+:host {
+    display: block;
+}
+
+header {
+    max-width: 1384px;
+    margin: 0 auto;
+    padding: 44px 64px 0;
+}
+
+.logo {
+    display: block;
+    width: 140px;
+    height: auto;
+}
+
+@media (max-width: 900px) {
+    header {
+        padding-top: 22px;
+    }
+
+    .logo {
+        width: 70px;
+    }
+}
+
+@media (max-width: 640px) {
+    header {
+        padding: 44px 16px 0;
+    }
+
+    .logo {
+        width: 119px;
+    }
+}
