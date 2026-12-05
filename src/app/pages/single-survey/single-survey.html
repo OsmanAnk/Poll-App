@@ -4,7 +4,7 @@
     @if (survey(); as currentSurvey) {
         <main class="singleSurveyContent">
             <article class="surveyContent" aria-labelledby="surveyTitle">
-                <span class="surveyStatus">{{ currentSurvey.id < 0 ? 'Example survey' : 'Published' }}</span>
+                <span class="surveyStatus">Published</span>
                 <a class="closeSurvey" routerLink="/" aria-label="Back to surveys">
                     <img src="assets/close.svg" alt="">
                 </a>
@@ -52,7 +52,7 @@
                         <p class="surveyFeedback" role="alert">{{ submitError() }}</p>
                     }
                     @if (submitted()) {
-                        <p class="surveyFeedback" role="status">Your response was saved.</p>
+                        <p class="surveyFeedback mobileScreenReaderOnly" role="status">Your response was saved.</p>
                     }
                 </form>
             </article>
@@ -69,33 +69,31 @@
                         <button class="completeSurveyButton retryResultsButton" type="button" (click)="refreshResults()">Try again</button>
                     }
                     @if (results(); as currentResults) {
-                        @if (currentResults.participants > 0) {
-                            <div class="resultQuestions">
-                                @for (question of currentSurvey.questions; track question.id; let questionIndex = $index) {
-                                    <section class="resultQuestion" [attr.aria-labelledby]="'resultQuestion' + question.id">
-                                        <h3 [id]="'resultQuestion' + question.id">{{ questionIndex + 1 }}. {{ question.text }}</h3>
-                                        <ul class="resultAnswers">
-                                            @for (answer of question.answers; track answer.id; let answerIndex = $index) {
-                                                @let percentage = resultPercentage(currentResults, question.id, answer.id);
-                                                <li class="resultAnswer">
-                                                    <span class="resultAnswerLabel">{{ answer.text }}</span>
-                                                    <span class="resultAnswerKey" aria-hidden="true">{{ answerLabel(answerIndex) }}</span>
-                                                    <span class="resultPercentage">{{ percentage }}%</span>
-                                                    <span class="resultTrack" aria-hidden="true">
-                                                        <span class="resultFill" [style.width.%]="percentage"></span>
-                                                    </span>
-                                                </li>
-                                            }
-                                        </ul>
-                                    </section>
-                                }
-                            </div>
-                        } @else {
-                            <p class="resultsDescription">Results will be shown here after participants complete the survey.</p>
-                            <p class="noAnswers">There are no answers yet.</p>
-                        }
+                        <div class="resultQuestions">
+                            @for (question of currentSurvey.questions; track question.id; let questionIndex = $index) {
+                                <section class="resultQuestion" [attr.aria-labelledby]="'resultQuestion' + question.id">
+                                    <h3 [id]="'resultQuestion' + question.id">
+                                        <span>{{ questionIndex + 1 }}.</span>
+                                        <span>{{ question.text }}</span>
+                                    </h3>
+                                    <ul class="resultAnswers">
+                                        @for (answer of question.answers; track answer.id; let answerIndex = $index) {
+                                            @let percentage = resultPercentage(currentResults, question.id, answer.id);
+                                            <li class="resultAnswer">
+                                                <span class="resultAnswerLabel">{{ answer.text }}</span>
+                                                <span class="resultAnswerKey" aria-hidden="true">{{ answerLabel(answerIndex) }}</span>
+                                                <span class="resultTrack" aria-hidden="true">
+                                                    <span class="resultFill" [style.width.%]="percentage"></span>
+                                                </span>
+                                                <span class="resultPercentage">{{ percentage }}%</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </section>
+                            }
+                        </div>
                     } @else if (!resultsError()) {
-                        <p class="resultsDescription" role="status">Loading results...</p>
+                        <p class="resultsDescription mobileScreenReaderOnly" role="status">Loading results...</p>
                     }
                 </div>
             </aside>

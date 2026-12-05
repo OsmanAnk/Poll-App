@@ -98,6 +98,7 @@ export class SingleSurvey {
     }
 
     resultPercentage(results: SurveyResults, questionId: number, answerId: number): number {
+        if (results.participants === 0) return 0;
         const votes = results.counts[questionId]?.[answerId] ?? 0;
         return Math.round(100 * votes / results.participants);
     }

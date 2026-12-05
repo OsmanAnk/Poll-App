@@ -14,6 +14,7 @@ interface SurveyRow {
 }
 
 const votePageSize = 500;
+const publishFailureMessage = 'Your survey couldn’t be published. Your draft is still here. Please try again.';
 
 function mapSurvey(row: SurveyRow): SurveyDraft {
     return {
@@ -118,7 +119,9 @@ export class SurveyStore {
             end_date: draft.endDate || null,
             category: draft.category,
         }).select('id').single();
-        if (error) throw new Error('Survey could not be saved. Please check your connection and Supabase insert permissions.');
+        if (error) {
+            throw new Error(publishFailureMessage, { cause: error });
+        }
         try {
             const { data: questions, error: questionsError } = await this.supabase.client.from('questions')
                 .insert(draft.questions.map((question, position) => ({
@@ -138,7 +141,7 @@ export class SurveyStore {
             this.surveys.update(surveys => [saved, ...surveys.filter(item => item.id !== saved.id)]);
             this.currentSurvey.set(saved);
             return saved;
-        } catch {
+        } catch (error) {
             // Remove only the parent created by this request, if the current user may do so.
             let cleanedUp = false;
             try {
@@ -146,12 +149,14 @@ export class SurveyStore {
                     .delete().eq('id', survey.id).select('id');
                 cleanedUp = !cleanupError && !!removed?.length;
             } catch {
-                // A failed cleanup is reported with the parent ID below.
+                // Include the parent ID in the error details when cleanup fails.
             }
             if (cleanedUp) {
-                throw new Error('Questions could not be saved. Your draft is still here; check Supabase insert permissions and try again.');
+                throw new Error(publishFailureMessage, { cause: error });
             }
-            throw new Error(`Questions could not be saved. Incomplete survey #${survey.id} remains in Supabase. Remove that entry in the Table Editor before retrying.`);
+            throw new Error('Your survey was only partially saved. Your draft is still here.', {
+                cause: { surveyId: survey.id, error },
+            });
         }
     }
 

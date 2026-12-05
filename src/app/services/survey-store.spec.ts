@@ -171,7 +171,10 @@ describe('SurveyStore creation', () => {
     it('does not insert questions if inserting the survey is rejected', async () => {
         parent.mockResolvedValue({ data: null, error: { code: '42501' } });
         const store = TestBed.inject(SurveyStore);
-        await expect(store.createSurvey(draft)).rejects.toThrow('Survey could not be saved');
+        await expect(store.createSurvey(draft)).rejects.toMatchObject({
+            message: 'Your survey couldn’t be published. Your draft is still here. Please try again.',
+            cause: { code: '42501' },
+        });
         expect(insertQuestions).not.toHaveBeenCalled();
         expect(store.surveys().map(survey => survey.id)).toEqual([-1, -2, -3]);
     });
@@ -181,7 +184,10 @@ describe('SurveyStore creation', () => {
         questionRows.mockResolvedValue({ data: null, error: { code: '42501' } });
         cleanup.mockResolvedValue({ data: [], error: null });
         const store = TestBed.inject(SurveyStore);
-        await expect(store.createSurvey(draft)).rejects.toThrow('Incomplete survey #42');
+        await expect(store.createSurvey(draft)).rejects.toMatchObject({
+            message: 'Your survey was only partially saved. Your draft is still here.',
+            cause: { surveyId: 42, error: { code: '42501' } },
+        });
         expect(store.currentSurvey()).toBeNull();
         expect(store.surveys().map(survey => survey.id)).toEqual([-1, -2, -3]);
     });

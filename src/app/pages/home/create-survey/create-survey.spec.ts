@@ -105,6 +105,34 @@ describe('CreateSurvey', () => {
     expect(published.length).toBe(1);
   });
 
+  it('closes the confirmation and emits the published survey after three seconds', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const fixture = TestBed.createComponent(CreateSurvey);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.draft.name = 'Team event';
+      component.draft.category = 'Team Activities';
+      const question = component.draft.questions[0];
+      question.text = 'Which day?';
+      question.answers[0].text = 'Monday';
+      question.answers[1].text = 'Tuesday';
+      const published = vi.fn();
+      component.published.subscribe(published);
+
+      await component.publish();
+      vi.advanceTimersByTime(2_999);
+      expect(component.isPublishConfirmationOpen()).toBe(true);
+      expect(published).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(component.isPublishConfirmationOpen()).toBe(false);
+      expect(published).toHaveBeenCalledExactlyOnceWith(component.draft);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the draft and does not show a success confirmation when saving fails', async () => {
     const component = TestBed.createComponent(CreateSurvey).componentInstance;
     component.draft.name = 'Team event';

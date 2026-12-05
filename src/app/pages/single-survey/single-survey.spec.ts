@@ -30,7 +30,7 @@ describe('SingleSurvey', () => {
         }).compileComponents();
     });
 
-    it('shows the published survey and its answers with the empty results state', async () => {
+    it('shows the published survey and its answers with zero percent before any votes', async () => {
         const fixture = TestBed.createComponent(SingleSurvey);
         fixture.detectChanges();
         await fixture.whenStable();
@@ -43,7 +43,7 @@ describe('SingleSurvey', () => {
         expect(page.textContent).toContain('Category: Team Activities');
         expect(page.textContent).toContain('1. Which day?');
         expect(page.textContent).toContain('A. Monday');
-        expect(page.textContent).toContain('There are no answers yet.');
+        expect([...page.querySelectorAll('.resultPercentage')].map(row => row.textContent)).toEqual(['0%', '0%']);
         const answers = page.querySelectorAll<HTMLInputElement>('.surveyAnswer input');
         answers[0].click();
         answers[1].click();

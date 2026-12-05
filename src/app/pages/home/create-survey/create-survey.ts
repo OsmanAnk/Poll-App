@@ -116,7 +116,8 @@ export class CreateSurvey implements AfterViewInit, OnDestroy {
       this.isPublishConfirmationOpen.set(true);
       this.confirmationDialog()?.open(this.dialog().nativeElement);
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Survey could not be saved. Please try again.';
+      console.error('Survey publishing failed', error);
+      this.error = error instanceof Error ? error.message : 'Your survey couldn’t be published. Your draft is still here.';
     } finally {
       this.saving.set(false);
     }

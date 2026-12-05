@@ -14,6 +14,7 @@
 }
 
 .createSurveyButton {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -32,22 +33,40 @@
     transition: background-color 250ms ease;
 }
 
+.createSurveyButton span {
+    transition: transform 250ms ease;
+}
+
 .createSurveyButton img {
+    position: absolute;
+    inset-inline-end: 8px;
     display: block;
-    flex-shrink: 0;
-    width: 0;
+    width: 18px;
     height: 18px;
-    margin-left: 0;
     opacity: 0;
-    transition:
-        width 250ms ease,
-        margin-left 250ms ease,
-        opacity 250ms ease;
+    transition: opacity 250ms ease;
 }
 
 .createSurveyButton:hover,
 .createSurveyButton:focus-visible {
     background-color: #FFB770;
+}
+
+@media (min-width: 901px) {
+    :host,
+    .surveyHeader {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+    }
+
+    .surveyHeader a {
+        justify-self: start;
+    }
+
+    .createSurveyButton {
+        grid-column: 3;
+    }
 }
 
 @media (max-width: 640px) {
@@ -60,10 +79,13 @@
     }
 }
 
+.createSurveyButton:hover span,
+.createSurveyButton:focus-visible span {
+    transform: translateX(-10px);
+}
+
 .createSurveyButton:hover img,
 .createSurveyButton:focus-visible img {
-    width: 18px;
-    margin-left: 12px;
     opacity: 1;
 }
 
