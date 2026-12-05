@@ -310,10 +310,6 @@ p {
     background-color: #f4e9fb;
 }
 
-.surveyListCard[hidden] {
-    display: none;
-}
-
 .surveyListEmpty {
     grid-column: 1 / -1;
     margin: 0;
@@ -372,7 +368,9 @@ p {
     padding: 6px 12px;
     border: 0;
     border-radius: 999px;
+    background-color: #fee9d4;
     color: #35273a;
+    cursor: pointer;
     font-family: 'Nokora', sans-serif;
     font-weight: 400;
     font-size: 16px;
@@ -380,14 +378,7 @@ p {
     letter-spacing: 0;
 }
 
-.surveyFilterActive {
-    background-color: #ffb770;
-}
-
-.surveyFilterPast {
-    background-color: #fee9d4;
-}
-
+.surveyFilter[aria-pressed='true'],
 .surveyFilter:hover {
     background-color: #ffb770;
 }

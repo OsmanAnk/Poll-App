@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { SurveyDraft } from '../pages/home/create-survey/create-survey';
 import { createDemoSurveys, DemoSurveyResponses } from './demo-surveys';
 import { Supabase } from './supabase';
+import { surveyHasEnded } from './survey-deadline';
 import { countSurveyResponse, validSurveyAnswers, type SurveyAnswers, type SurveyResults } from './survey-results';
 
 interface SurveyRow {
@@ -76,6 +77,7 @@ export class SurveyStore {
     }
 
     async submitResponse(survey: SurveyDraft, requestId: string, answers: SurveyAnswers): Promise<SurveyAnswers> {
+        if (surveyHasEnded(survey.endDate)) throw new Error('Voting is closed for this survey.');
         if (survey.id < 0) return this.demoResponses.save(survey, requestId, answers);
         if (!validSurveyAnswers(survey, answers)) throw new Error('Invalid survey response.');
 

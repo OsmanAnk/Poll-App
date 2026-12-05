@@ -106,6 +106,14 @@ describe('SurveyStore voting', () => {
         expect(eq.mock.calls).toEqual([['request_id', 'first'], ['survey_id', 42]]);
     });
 
+    it('rejects votes for an expired survey before accessing Supabase', async () => {
+        const store = TestBed.inject(SurveyStore);
+
+        await expect(store.submitResponse({ ...survey, endDate: '2000-01-01' }, 'late', { 5: [0] }))
+            .rejects.toThrow('Voting is closed');
+        expect(from).not.toHaveBeenCalled();
+    });
+
     it('counts valid rows across pages and ignores votes with invalid choices', async () => {
         const responses = [
             [{ request_id: 'first', answers: { 5: [0] } }],

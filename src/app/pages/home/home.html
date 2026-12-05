@@ -32,8 +32,8 @@
         </div>
         <div class="surveyToolbar">
             <div class="surveyFilters" role="group" aria-label="Survey status">
-                <button class="surveyFilter surveyFilterActive" type="button">Active survey</button>
-                <button class="surveyFilter surveyFilterPast" type="button">Past survey</button>
+                <button class="surveyFilter" type="button" [attr.aria-pressed]="selectedStatus() === 'active'" (click)="selectedStatus.set('active')">Active survey</button>
+                <button class="surveyFilter" type="button" [attr.aria-pressed]="selectedStatus() === 'past'" (click)="selectedStatus.set('past')">Past survey</button>
             </div>
             <div class="surveySortDropdown" #sortDropdown (document:click)="closeSortOutside($event, sortDropdown)" (focusout)="closeSortOnFocusOut($event, sortDropdown)" (keydown.escape)="isSortOpen.set(false); sortButton.focus()">
                 <button class="surveySort" type="button" #sortButton aria-controls="surveyCategoryOptions" [attr.aria-expanded]="isSortOpen()" (click)="isSortOpen.set(!isSortOpen())">
@@ -61,8 +61,8 @@
             <p role="alert">{{ loadError() }} <button type="button" (click)="retryLoading()">Try again</button></p>
         }
         <div class="surveyList" tabindex="0" role="region" aria-label="Survey list">
-            @for (survey of createdSurveys(); track survey.id) {
-                <article class="surveyListCard" [attr.aria-labelledby]="'createdSurvey' + survey.id" [hidden]="!matchesCategory(survey.category)">
+            @for (survey of visibleSurveys(); track survey.id) {
+                <article class="surveyListCard" [attr.aria-labelledby]="'createdSurvey' + survey.id">
                     <span class="surveyListCategory">{{ survey.category }}</span>
                     <h4 [id]="'createdSurvey' + survey.id"><a class="surveyTitleLink" [routerLink]="['/survey', survey.id]">{{ survey.name }}</a></h4>
                     @if (survey.endDate) {
@@ -70,8 +70,8 @@
                     }
                 </article>
             }
-            @if (!loading() && !loadError() && !hasVisibleSurveys()) {
-                <p class="surveyListEmpty" role="status">No surveys in this category yet.</p>
+            @if (!loading() && !loadError() && !visibleSurveys().length) {
+                <p class="surveyListEmpty" role="status">{{ selectedStatus() === 'past' ? 'No past surveys to show.' : 'No active surveys to show.' }}</p>
             }
         </div>
     </section>

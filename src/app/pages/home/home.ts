@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CreateSurvey, SurveyDraft } from './create-survey/create-survey';
 import { Header } from '../../layout/header/header';
+import { surveyHasEnded, watchSurveyDate } from '../../services/survey-deadline';
 import { SurveyStore } from '../../services/survey-store';
 
 @Component({
@@ -13,15 +14,26 @@ import { SurveyStore } from '../../services/survey-store';
 export class Home implements OnInit {
   private readonly router = inject(Router);
   private readonly surveyStore = inject(SurveyStore);
+  private readonly today = watchSurveyDate();
   readonly isCreateOpen = signal(false);
   readonly createdSurveys = this.surveyStore.surveys;
   readonly loading = this.surveyStore.loading;
   readonly loadError = this.surveyStore.loadError;
+  readonly selectedStatus = signal<'active' | 'past'>('active');
+  readonly isSortOpen = signal(false);
+  readonly selectedCategory = signal('All Surveys');
+  readonly visibleSurveys = computed(() => {
+    const today = this.today();
+    const category = this.selectedCategory();
+    const showPast = this.selectedStatus() === 'past';
+    return this.createdSurveys().filter(survey =>
+      surveyHasEnded(survey.endDate, today) === showPast
+      && (category === 'All Surveys' || survey.category === category));
+  });
   readonly endingSoonSurveys = computed(() => {
-    const today = new Date();
-    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const today = this.today();
     return this.createdSurveys()
-      .filter(survey => survey.endDate && survey.endDate >= date)
+      .filter(survey => survey.endDate && !surveyHasEnded(survey.endDate, today))
       .sort((a, b) => a.endDate.localeCompare(b.endDate))
       .slice(0, 3);
   });
@@ -41,8 +53,6 @@ export class Home implements OnInit {
     void this.router.navigate(['/survey', survey.id]);
   }
 
-  readonly isSortOpen = signal(false);
-  readonly selectedCategory = signal('All Surveys');
   readonly categories = [
     'All Surveys',
     'Team Activities',
@@ -52,14 +62,6 @@ export class Home implements OnInit {
     'Lifestyle & Preferences',
     'Technology & Innovation',
   ];
-
-  matchesCategory(category: string): boolean {
-    return this.selectedCategory() === 'All Surveys' || this.selectedCategory() === category;
-  }
-
-  hasVisibleSurveys(): boolean {
-    return this.createdSurveys().some(survey => this.matchesCategory(survey.category));
-  }
 
   closeSortOutside(event: Event, dropdown: HTMLElement): void {
     if (event.target instanceof Node && !dropdown.contains(event.target)) {

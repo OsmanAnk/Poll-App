@@ -1,8 +1,9 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SurveyHeader } from '../../layout/survey-header/survey-header';
 import { CreateSurvey, SurveyDraft } from '../home/create-survey/create-survey';
+import { surveyHasEnded, watchSurveyDate } from '../../services/survey-deadline';
 import type { SurveyAnswers, SurveyResults } from '../../services/survey-results';
 import { SurveyStore } from '../../services/survey-store';
 
@@ -18,11 +19,14 @@ export class SingleSurvey {
     private readonly surveyStore = inject(SurveyStore);
     private readonly router = inject(Router);
     private readonly params = toSignal(inject(ActivatedRoute).paramMap);
+    private readonly today = watchSurveyDate();
     readonly isCreateOpen = signal(false);
     readonly survey = this.surveyStore.currentSurvey;
     readonly selectedAnswers = signal<SurveyAnswers>({});
     readonly submitting = signal(false);
     readonly submitted = signal(false);
+    readonly votingClosed = computed(() => surveyHasEnded(this.survey()?.endDate ?? '', this.today()));
+    readonly votingDisabled = computed(() => this.votingClosed() || this.submitting() || this.submitted());
     readonly submitError = signal('');
     readonly results = signal<SurveyResults | null>(null);
     readonly resultsError = signal(false);
@@ -123,7 +127,7 @@ export class SingleSurvey {
 
     async completeSurvey(): Promise<void> {
         const survey = this.survey();
-        if (!survey || this.submitting() || this.submitted()) return;
+        if (!survey || this.votingDisabled() || surveyHasEnded(survey.endDate)) return;
 
         const answers = this.selectedAnswers();
         if (!survey.questions.length || survey.questions.some(question => !answers[question.id]?.length)) {

@@ -22,7 +22,7 @@
                 <form class="surveyForm" (submit)="$event.preventDefault(); completeSurvey()">
                     <div class="surveyQuestions">
                         @for (question of currentSurvey.questions; track question.id; let questionIndex = $index) {
-                            <fieldset class="surveyQuestion" [disabled]="submitting() || submitted()">
+                            <fieldset class="surveyQuestion" [disabled]="votingDisabled()">
                                 <legend>{{ questionIndex + 1 }}. {{ question.text }}</legend>
                                 @if (question.multiple) {
                                     <p class="multipleAnswersHint">More than one answers are possible.</p>
@@ -39,8 +39,10 @@
                         }
                     </div>
                     <div class="surveyActions">
-                        <button class="completeSurveyButton" type="submit" [disabled]="submitting() || submitted()">
-                            @if (submitting()) {
+                        <button class="completeSurveyButton" type="submit" [disabled]="votingDisabled()">
+                            @if (votingClosed()) {
+                                Voting closed
+                            } @else if (submitting()) {
                                 Saving...
                             } @else {
                                 Complete<span class="completeSurveyText">&nbsp;survey</span>
@@ -48,7 +50,7 @@
                             }
                         </button>
                     </div>
-                    @if (submitError()) {
+                    @if (!votingClosed() && submitError()) {
                         <p class="surveyFeedback" role="alert">{{ submitError() }}</p>
                     }
                     @if (submitted()) {
